@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Pronunciation Trainer - 英语发音评测</title>
+    <style>
+        :root {
+            --primary: #4F6EF7;
+            --primary-dark: #3A54D4;
+            --success: #22C55E;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text: #1E293B;
+            --text-light: #64748B;
+            --border: #E2E8F0;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* ========== Header ========== */
+        .header {
+            text-align: center;
+            padding: 8px 0;
+        }
+        .header .logo {
+            font-size: 2rem;
+            margin-bottom: 4px;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        /* ========== Card ========== */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        /* ========== Mode Selector ========== */
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            background: #F1F5F9;
+            border-radius: 25px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        .mode-tab {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 22px;
+            border: none;
+            background: transparent;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .mode-tab.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+        .mode-tab:hover:not(.active) {
+            color: var(--text);
+        }
+
+        /* ========== Difficulty ========== */
+        .difficulty-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .difficulty-row span {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .diff-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        .diff-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* ========== Sentence Display ========== */
+        .sentence-box {
+            background: #F8FAFC;
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            border: 2px dashed var(--border);
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        .sentence-box.listening {
+            border-color: var(--primary);
+            border-style: solid;
+            animation: pulse-border 1.5s infinite;
+        }
+        @keyframes pulse-border {
+            0%,
+            100% {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 0 rgba(79, 110, 247, 0.25);
+            }
+            50% {
+                border-color: #8B5CF6;
+                box-shadow: 0 0 0 12px rgba(79, 110, 247, 0);
+            }
+        }
+        .target-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            line-height: 1.6;
+            color: var(--text);
+        }
+        .btn-listen {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--primary);
+            background: #EEF2FF;
+            color: var(--primary);
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-listen:hover {
+            background: #DDE4FF;
+        }
+        .btn-listen:active {
+            transform: scale(0.96);
+        }
+
+        /* ========== Record Button ========== */
+        .record-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .btn-record {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: var(--danger);
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-record.recording {
+            background: #DC2626;
+            animation: pulse-record 1s infinite;
+            box-shadow: 0 6px 28px rgba(220, 38, 38, 0.5);
+        }
+        @keyframes pulse-record {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 0 20px rgba(220, 38, 38, 0);
+            }
+        }
+        .btn-record:active {
+            transform: scale(0.9);
+        }
+        .btn-record:disabled {
+            background: #CBD5E1;
+            cursor: not-allowed;
+            box-shadow: none;
+            animation: none;
+        }
+        .record-hint {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .record-timer {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--danger);
+            font-variant-numeric: tabular-nums;
+            font-family: var(--font-mono);
+        }
+
+        /* ========== Live Transcript ========== */
+        .transcript-area {
+            background: #FFFBEB;
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin: 10px 0;
+            border: 1px solid #FDE68A;
+            min-height: 50px;
+            transition: var(--transition);
+        }
+        .transcript-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #B45309;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .transcript-text {
+            font-size: 1.1rem;
+            color: #78350F;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .transcript-text .interim {
+            opacity: 0.6;
+            font-style: italic;
+        }
+
+        /* ========== Score Panel ========== */
+        .score-panel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        @media (min-width: 480px) {
+            .score-panel {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        .score-item {
+            background: #F8FAFC;
+            border-radius: var(--radius-sm);
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .score-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            line-height: 1;
+        }
+        .score-value.excellent {
+            color: #16A34A;
+        }
+        .score-value.good {
+            color: #2563EB;
+        }
+        .score-value.fair {
+            color: #D97706;
+        }
+        .score-value.poor {
+            color: #DC2626;
+        }
+        .score-label {
+            font-size: 0.72rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* ========== Word-level comparison ========== */
+        .word-compare {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            justify-content: center;
+        }
+        .word-chip {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .word-chip.correct {
+            background: #DCFCE7;
+            color: #166534;
+        }
+        .word-chip.missing {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .word-chip.extra {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* ========== Feedback ========== */
+        .feedback-box {
+            text-align: center;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .feedback-excellent {
+            background: #DCFCE7;
+            color: #166534;
+        }
+        .feedback-good {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        .feedback-fair {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .feedback-poor {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* ========== History ========== */
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #F8FAFC;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            border: 1px solid var(--border);
+        }
+        .history-score {
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+        .btn-clear-history {
+            margin-top: 8px;
+            padding: 6px 14px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 0.78rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        .btn-clear-history:hover {
+            background: #FEE2E2;
+            border-color: #FECACA;
+            color: #DC2626;
+        }
+
+        /* ========== Footer Links ========== */
+        .footer-links {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* ========== Toast ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1E293B;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 400px) {
+            .header h1 {
+                font-size: 1.25rem;
+            }
+            .target-text {
+                font-size: 1.1rem;
+            }
+            .btn-record {
+                width: 66px;
+                height: 66px;
+                font-size: 1.5rem;
+            }
+            .score-value {
+                font-size: 1.4rem;
+            }
+            .card {
+                padding: 14px;
+            }
+        }
+
+        /* Scrollbar */
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🎯</div>
+            <h1>English Pronunciation Trainer</h1>
+            <p class="subtitle">英语口语发音评测 · 实时评分反馈</p>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="card">
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-mode="shadow">📖 跟读模式</button>
+                <button class="mode-tab" data-mode="free">💬 自由说</button>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="difficulty-row">
+                <span>难度：</span>
+                <button class="diff-btn active" data-level="easy">🌟 初级</button>
+                <button class="diff-btn" data-level="medium">🔥 中级</button>
+                <button class="diff-btn" data-level="hard">💎 高级</button>
+            </div>
+
+            <!-- Target Sentence -->
+            <div class="sentence-box" id="sentenceBox">
+                <div class="target-text" id="targetText">The quick brown fox jumps over the lazy dog.</div>
+                <button class="btn-listen" id="btnListen" title="听标准发音">🔊 听发音</button>
+            </div>
+
+            <!-- Record -->
+            <div class="record-section">
+                <button class="btn-record" id="btnRecord" aria-label="录音按钮">🎤</button>
+                <span class="record-timer" id="recordTimer" style="display:none;">00:00</span>
+                <span class="record-hint" id="recordHint">点击麦克风开始录音</span>
+            </div>
+
+            <!-- Live Transcript -->
+            <div class="transcript-area" id="transcriptArea" style="display:none;">
+                <div class="transcript-label">📝 实时识别结果</div>
+                <div class="transcript-text" id="transcriptText"></div>
+            </div>
+
+            <!-- Word Compare -->
+            <div class="word-compare" id="wordCompare"></div>
+
+            <!-- Score Panel -->
+            <div class="score-panel" id="scorePanel" style="display:none;">
+                <div class="score-item">
+                    <div class="score-value" id="scoreAccuracy">-</div>
+                    <div class="score-label">🎯 准确度</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="scoreFluency">-</div>
+                    <div class="score-label">🌊 流畅度</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="scoreCompleteness">-</div>
+                    <div class="score-label">✅ 完整度</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="scoreOverall">-</div>
+                    <div class="score-label">⭐ 综合评分</div>
+                </div>
+            </div>
+
+            <!-- Feedback -->
+            <div class="feedback-box" id="feedbackBox" style="display:none;"></div>
+        </div>
+
+        <!-- History -->
+        <div class="card">
+            <h3 style="font-size:0.95rem;margin-bottom:8px;">📈 练习记录</h3>
+            <div class="history-list" id="historyList">
+                <p style="color:var(--text-light);font-size:0.82rem;text-align:center;">暂无记录，开始练习吧 🚀</p>
+            </div>
+            <button class="btn-clear-history" id="btnClearHistory">🗑 清空记录</button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-links">
+            <p>
+                🛠 <a href="https://pages.github.com/" target="_blank" rel="noopener">部署教程：GitHub Pages</a>
+                &nbsp;|&nbsp;
+                📚 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API" target="_blank" rel="noopener">Web Speech API 文档</a>
+            </p>
+            <p>
+                🔗 专业API：
+                <a href="https://www.xfyun.cn/services/ise" target="_blank" rel="noopener">讯飞语音评测</a>
+                &nbsp;|&nbsp;
+                <a href="https://ai.youdao.com" target="_blank" rel="noopener">有道智云</a>
+                &nbsp;|&nbsp;
+                <a href="https://thefluent.me" target="_blank" rel="noopener">TheFluent.me</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            // ==================== DOM Elements ====================
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            const btnRecord = $('#btnRecord');
+            const btnListen = $('#btnListen');
+            const recordTimer = $('#recordTimer');
+            const recordHint = $('#recordHint');
+            const targetTextEl = $('#targetText');
+            const transcriptArea = $('#transcriptArea');
+            const transcriptText = $('#transcriptText');
+            const wordCompare = $('#wordCompare');
+            const scorePanel = $('#scorePanel');
+            const scoreAccuracy = $('#scoreAccuracy');
+            const scoreFluency = $('#scoreFluency');
+            const scoreCompleteness = $('#scoreCompleteness');
+            const scoreOverall = $('#scoreOverall');
+            const feedbackBox = $('#feedbackBox');
+            const sentenceBox = $('#sentenceBox');
+            const historyList = $('#historyList');
+            const btnClearHistory = $('#btnClearHistory');
+            const toast = $('#toast');
+
+            // ==================== State ====================
+            let currentMode = 'shadow'; // 'shadow' | 'free'
+            let currentLevel = 'easy';
+            let isRecording = false;
+            let recognition = null;
+            let finalTranscript = '';
+            let interimTranscript = '';
+            let recordingStartTime = 0;
+            let timerInterval = null;
+            let wordTimestamps = []; // {word, startTime, endTime}
+            let lastWordTime = 0;
+            let scores = { accuracy: 0, fluency: 0, completeness: 0, overall: 0 };
+
+            // ==================== Sentence Database ====================
+            const sentences = {
+                easy: [
+                    "I like to drink coffee in the morning.",
+                    "She goes to school by bus every day.",
+                    "The cat is sleeping on the warm sofa.",
+                    "We had a wonderful dinner last night.",
+                    "He enjoys reading books about history.",
+                    "My favorite color is bright blue.",
+                    "They play soccer in the park after school.",
+                    "I need to buy some milk and bread.",
+                    "The sun is shining very brightly today.",
+                    "She has two dogs and one cat at home.",
+                ],
+                medium: [
+                    "The restaurant on Main Street serves delicious Italian food.",
+                    "I've been studying English for almost three years now.",
+                    "Could you please tell me how to get to the train station?",
+                    "The weather forecast says it will rain tomorrow afternoon.",
+                    "She decided to pursue her dream of becoming a doctor.",
+                    "Technology has changed the way we communicate with each other.",
+                    "The museum exhibits artifacts from ancient civilizations.",
+                    "I would rather stay home than go out in this terrible weather.",
+                ],
+                hard: [
+                    "The extraordinary performance captivated the sophisticated audience throughout the entire symphony.",
+                    "Nevertheless, the unprecedented economic fluctuations have significantly impacted global trade relations.",
+                    "She meticulously analyzed the comprehensive statistical data before presenting her groundbreaking hypothesis.",
+                    "The archaeological expedition uncovered remarkably well-preserved artifacts beneath the ancient temple ruins.",
+                    "Philosophical discussions about consciousness and artificial intelligence continue to provoke heated academic debates.",
+                    "The entrepreneur's innovative approach fundamentally transformed the traditionally conservative industry landscape.",
+                ],
+            };
+
+            function getRandomSentence() {
+                const pool = sentences[currentLevel];
+                const current = targetTextEl.textContent.trim();
+                let newSentence;
+                do {
+                    newSentence = pool[Math.floor(Math.random() * pool.length)];
+                } while (pool.length > 1 && newSentence === current);
+                return newSentence;
+            }
+
+            function refreshSentence() {
+                const sentence = getRandomSentence();
+                targetTextEl.textContent = sentence;
+                resetResults();
+            }
+
+            // ==================== Mode & Difficulty ====================
+            $$('.mode-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    $$('.mode-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentMode = tab.dataset.mode;
+                    if (currentMode === 'free') {
+                        targetTextEl.textContent = '（自由发言，系统将评估你的口语流畅度）';
+                        btnListen.style.display = 'none';
+                        sentenceBox.classList.remove('listening');
+                    } else {
+                        btnListen.style.display = 'inline-flex';
+                        refreshSentence();
+                    }
+                    resetResults();
+                });
+            });
+
+            $$('.diff-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $$('.diff-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentLevel = btn.dataset.level;
+                    if (currentMode === 'shadow') refreshSentence();
+                });
+            });
+
+            // ==================== TTS (Listen) ====================
+            btnListen.addEventListener('click', () => {
+                const text = targetTextEl.textContent.trim();
+                if (!text || currentMode === 'free') return;
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+                utterance.pitch = 1;
+                // Try to use a good English voice
+                const voices = speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+                    voices.find(v => v.lang === 'en-US') ||
+                    voices.find(v => v.lang.startsWith('en'));
+                if (enVoice) utterance.voice = enVoice;
+                speechSynthesis.cancel(); // Cancel any ongoing speech
+                speechSynthesis.speak(utterance);
+            });
+
+            // Preload voices
+            speechSynthesis.getVoices();
+            speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); };
+
+            // ==================== Speech Recognition ====================
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognitionSupported = !!SpeechRecognition;
+
+            function initRecognition() {
+                if (!recognitionSupported) {
+                    showToast('⚠️ 您的浏览器不支持语音识别，请使用 Chrome 或 Edge');
+                    btnRecord.disabled = true;
+                    return null;
+                }
+                const rec = new SpeechRecognition();
+                rec.lang = 'en-US';
+                rec.continuous = true;
+                rec.interimResults = true;
+                rec.maxAlternatives = 1;
+
+                rec.onresult = (event) => {
+                    let newInterim = '';
+                    let newFinal = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const result = event.results[i];
+                        const transcript = result[0].transcript;
+                        if (result.isFinal) {
+                            newFinal += transcript + ' ';
+                            // Record word timestamps
+                            const now = Date.now();
+                            const words = transcript.trim().split(/\s+/);
+                            words.forEach(w => {
+                                wordTimestamps.push({ word: w, time: now });
+                            });
+                            lastWordTime = now;
+                        } else {
+                            newInterim += transcript;
+                        }
+                    }
+
+                    if (newFinal) finalTranscript += newFinal;
+                    interimTranscript = newInterim;
+
+                    updateTranscriptDisplay();
+                };
+
+                rec.onerror = (event) => {
+                    console.error('SpeechRecognition error:', event.error);
+                    if (event.error === 'not-allowed') {
+                        showToast('⚠️ 请允许麦克风权限后重试');
+                        stopRecording();
+                    } else if (event.error === 'no-speech') {
+                        // Silently continue
+                    } else if (event.error === 'aborted') {
+                        // Normal abort
+                    } else {
+                        showToast('⚠️ 识别出错：' + event.error);
+                    }
+                };
+
+                rec.onend = () => {
+                    if (isRecording) {
+                        // Auto-restart if still recording (for continuous mode)
+                        try { rec.start(); } catch (e) { /* ignore */ }
+                    }
+                };
+
+                return rec;
+            }
+
+            function updateTranscriptDisplay() {
+                const combined = finalTranscript + '<span class="interim">' + interimTranscript + '</span>';
+                transcriptText.innerHTML = combined || '（等待语音输入...）';
+                if (finalTranscript || interimTranscript) {
+                    transcriptArea.style.display = 'block';
+                }
+            }
+
+            // ==================== Recording Control ====================
+            async function startRecording() {
+                if (!recognitionSupported) {
+                    showToast('⚠️ 浏览器不支持语音识别，请使用 Chrome 或 Edge');
+                    return;
+                }
+
+                // Request microphone permission explicitly
+                try {
+                    await navigator.mediaDevices.getUserMedia({ audio: true });
+                } catch (e) {
+                    showToast('⚠️ 需要麦克风权限才能使用录音功能');
+                    return;
+                }
+
+                recognition = initRecognition();
+                if (!recognition) return;
+
+                finalTranscript = '';
+                interimTranscript = '';
+                wordTimestamps = [];
+                lastWordTime = 0;
+                recordingStartTime = Date.now();
+
+                try {
+                    recognition.start();
+                } catch (e) {
+                    // May already be started
+                    console.warn('Recognition start error:', e);
+                }
+
+                isRecording = true;
+                btnRecord.classList.add('recording');
+                btnRecord.innerHTML = '⏹';
+                recordHint.textContent = '正在录音...点击停止';
+                recordTimer.style.display = 'inline';
+                transcriptArea.style.display = 'block';
+                transcriptText.innerHTML = '（等待语音输入...）';
+                sentenceBox.classList.add('listening');
+                resetResults();
+
+                // Start timer
+                let elapsed = 0;
+                timerInterval = setInterval(() => {
+                    elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                    const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                    const secs = String(elapsed % 60).padStart(2, '0');
+                    recordTimer.textContent = mins + ':' + secs;
+                }, 200);
+            }
+
+            function stopRecording() {
+                isRecording = false;
+                if (recognition) {
+                    try { recognition.stop(); } catch (e) { /* ignore */ }
+                    recognition = null;
+                }
+                btnRecord.classList.remove('recording');
+                btnRecord.innerHTML = '🎤';
+                recordHint.textContent = '点击麦克风开始录音';
+                recordTimer.style.display = 'none';
+                sentenceBox.classList.remove('listening');
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+
+                // Calculate scores
+                if (finalTranscript.trim() || interimTranscript.trim()) {
+                    const fullTranscript = (finalTranscript + interimTranscript).trim();
+                    calculateScores(fullTranscript);
+                    saveHistory();
+                } else {
+                    showToast('未检测到语音，请重试');
+                }
+            }
+
+            btnRecord.addEventListener('click', () => {
+                if (isRecording) {
+                    stopRecording();
+                } else {
+                    startRecording();
+                }
+            });
+
+            // ==================== Scoring Algorithm ====================
+            function normalizeText(text) {
+                return text.toLowerCase()
+                    .replace(/[^a-z0-9\s']/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function getWords(text) {
+                return normalizeText(text).split(' ').filter(w => w.length > 0);
+            }
+
+            function levenshteinDistance(a, b) {
+                const m = a.length;
+                const n = b.length;
+                const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+                for (let i = 0; i <= m; i++) dp[i][0] = i;
+                for (let j = 0; j <= n; j++) dp[0][j] = j;
+                for (let i = 1; i <= m; i++) {
+                    for (let j = 1; j <= n; j++) {
+                        dp[i][j] = a[i - 1] === b[j - 1] ?
+                            dp[i - 1][j - 1] :
+                            Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1;
+                    }
+                }
+                return dp[m][n];
+            }
+
+            function calculateScores(transcript) {
+                const targetText = targetTextEl.textContent.trim();
+                let accuracy = 0;
+                let fluency = 0;
+                let completeness = 0;
+                let overall = 0;
+
+                if (currentMode === 'shadow' && targetText && targetText.length > 10) {
+                    // --- Accuracy: word-level matching ---
+                    const targetWords = getWords(targetText);
+                    const spokenWords = getWords(transcript);
+
+                    // Word overlap using Levenshtein on word sequences
+                    const editDist = levenshteinDistance(targetWords, spokenWords);
+                    const maxLen = Math.max(targetWords.length, spokenWords.length);
+                    accuracy = maxLen > 0 ? Math.round((1 - editDist / maxLen) * 100) : 0;
+                    accuracy = Math.max(0, Math.min(100, accuracy));
+
+                    // --- Completeness: coverage of target words ---
+                    const targetSet = new Set(targetWords);
+                    const spokenSet = new Set(spokenWords);
+                    const intersection = [...targetSet].filter(w => spokenSet.has(w)).length;
+                    completeness = targetSet.size > 0 ? Math.round((intersection / targetSet.size) * 100) : 0;
+                    completeness = Math.max(0, Math.min(100, completeness));
+
+                    // --- Word-level comparison display ---
+                    renderWordComparison(targetWords, spokenWords);
+
+                } else if (currentMode === 'free') {
+                    // Free mode: evaluate based on transcript length and complexity
+                    const words = getWords(transcript);
+                    const wordCount = words.length;
+                    if (wordCount >= 8) {
+                        accuracy = 75 + Math.min(20, wordCount - 8); // Longer = better, up to 95
+                        completeness = 80 + Math.min(15, (wordCount - 5));
+                    } else if (wordCount >= 3) {
+                        accuracy = 50 + wordCount * 5;
+                        completeness = 40 + wordCount * 8;
+                    } else {
+                        accuracy = Math.max(10, wordCount * 15);
+                        completeness = Math.max(10, wordCount * 12);
+                    }
+                    accuracy = Math.min(100, accuracy);
+                    completeness = Math.min(100, completeness);
+                    wordCompare.innerHTML = '';
+                }
+
+                // --- Fluency: based on speaking rate and pauses ---
+                const durationSec = (Date.now() - recordingStartTime) / 1000;
+                const spokenWords = getWords(transcript);
+                const wordCount = spokenWords.length;
+
+                if (wordCount > 0 && durationSec > 0.5) {
+                    const wpm = (wordCount / durationSec) * 60; // Words per minute
+                    // Ideal English speaking rate: 120-160 WPM
+                    if (wpm >= 100 && wpm <= 180) {
+                        fluency = 85 + Math.min(15, Math.round((160 - Math.abs(140 - wpm)) / 4));
+                    } else if (wpm >= 70 && wpm <= 220) {
+                        fluency = 55 + Math.min(30, Math.round((220 - Math.abs(150 - wpm)) / 3));
+                    } else if (wpm > 0 && wpm < 70) {
+                        fluency = Math.round((wpm / 70) * 55); // Too slow
+                    } else {
+                        fluency = Math.max(20, 100 - Math.round(Math.abs(150 - wpm) / 3));
+                    }
+
+                    // Penalize for long pauses (if we have word timestamps)
+                    if (wordTimestamps.length >= 3) {
+                        const times = wordTimestamps.map(w => w.time);
+                        const gaps = [];
+                        for (let i = 1; i < times.length; i++) {
+                            gaps.push(times[i] - times[i - 1]);
+                        }
+                        const avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+                        const longPauses = gaps.filter(g => g > avgGap * 2.5).length;
+                        const pausePenalty = Math.min(25, longPauses * 8);
+                        fluency = Math.max(10, fluency - pausePenalty);
+                    }
+                } else {
+                    fluency = 0;
+                }
+                fluency = Math.max(0, Math.min(100, Math.round(fluency)));
+
+                // --- Overall Score ---
+                if (currentMode === 'shadow') {
+                    overall = Math.round(accuracy * 0.5 + fluency * 0.3 + completeness * 0.2);
+                } else {
+                    overall = Math.round(accuracy * 0.35 + fluency * 0.35 + completeness * 0.3);
+                }
+                overall = Math.max(0, Math.min(100, overall));
+
+                // Store scores
+                scores = { accuracy, fluency, completeness, overall };
+
+                // Update UI
+                renderScores();
+            }
+
+            function renderScores() {
+                scorePanel.style.display = 'grid';
+                scoreAccuracy.textContent = scores.accuracy;
+                scoreFluency.textContent = scores.fluency;
+                scoreCompleteness.textContent = scores.completeness;
+                scoreOverall.textContent = scores.overall;
+
+                // Color coding
+                [scoreAccuracy, scoreFluency, scoreCompleteness, scoreOverall].forEach(el => {
+                    el.className = 'score-value';
+                    const val = parseInt(el.textContent) || 0;
+                    if (val >= 85) el.classList.add('excellent');
+                    else if (val >= 65) el.classList.add('good');
+                    else if (val >= 40) el.classList.add('fair');
+                    else el.classList.add('poor');
+                });
+
+                // Feedback
+                feedbackBox.style.display = 'block';
+                const ov = scores.overall;
+                if (ov >= 85) {
+                    feedbackBox.className = 'feedback-box feedback-excellent';
+                    feedbackBox.textContent = '🏆 太棒了！你的发音非常标准，继续保持！';
+                } else if (ov >= 65) {
+                    feedbackBox.className = 'feedback-box feedback-good';
+                    feedbackBox.textContent = '👍 不错！还有提升空间，多练习发音细节吧~';
+                } else if (ov >= 40) {
+                    feedbackBox.className = 'feedback-box feedback-fair';
+                    feedbackBox.textContent = '📚 还需努力哦，建议先听标准发音再跟读~';
+                } else {
+                    feedbackBox.className = 'feedback-box feedback-poor';
+                    feedbackBox.textContent = '💪 别灰心！语言学习需要时间，从简单句子开始吧~';
+                }
+            }
+
+            function renderWordComparison(targetWords, spokenWords) {
+                const targetSet = new Set(targetWords.map(w => w.toLowerCase()));
+                const spokenSet = new Set(spokenWords.map(w => w.toLowerCase()));
+
+                wordCompare.innerHTML = '';
+                const allWords = [...new Set([...targetWords, ...spokenWords])];
+
+                // Show target words with correctness
+                targetWords.forEach(word => {
+                    const chip = document.createElement('span');
+                    chip.className = 'word-chip';
+                    const lower = word.toLowerCase();
+                    if (spokenSet.has(lower)) {
+                        chip.classList.add('correct');
+                    } else {
+                        chip.classList.add('missing');
+                    }
+                    chip.textContent = word;
+                    wordCompare.appendChild(chip);
+                });
+
+                // Show extra words spoken but not in target
+                spokenWords.forEach(word => {
+                    const lower = word.toLowerCase();
+                    if (!targetSet.has(lower)) {
+                        const chip = document.createElement('span');
+                        chip.className = 'word-chip extra';
+                        chip.textContent = '+' + word;
+                        wordCompare.appendChild(chip);
+                    }
+                });
+            }
+
+            function resetResults() {
+                scores = { accuracy: 0, fluency: 0, completeness: 0, overall: 0 };
+                scorePanel.style.display = 'none';
+                feedbackBox.style.display = 'none';
+                wordCompare.innerHTML = '';
+                transcriptArea.style.display = 'none';
+                transcriptText.innerHTML = '';
+                finalTranscript = '';
+                interimTranscript = '';
+                wordTimestamps = [];
+            }
+
+            // ==================== History (localStorage) ====================
+            function getHistory() {
+                try {
+                    return JSON.parse(localStorage.getItem('pronunciation_history') || '[]');
+                } catch { return []; }
+            }
+
+            function saveHistory() {
+                const history = getHistory();
+                const entry = {
+                    date: new Date().toLocaleString('zh-CN'),
+                    mode: currentMode === 'shadow' ? '跟读' : '自由说',
+                    level: currentLevel,
+                    sentence: targetTextEl.textContent.trim().substring(0, 40) + '...',
+                    scores: { ...scores },
+                };
+                history.unshift(entry);
+                // Keep last 50 entries
+                const trimmed = history.slice(0, 50);
+                localStorage.setItem('pronunciation_history', JSON.stringify(trimmed));
+                renderHistory();
+            }
+
+            function renderHistory() {
+                const history = getHistory();
+                if (history.length === 0) {
+                    historyList.innerHTML =
+                        '<p style="color:var(--text-light);font-size:0.82rem;text-align:center;">暂无记录，开始练习吧 🚀</p>';
+                    return;
+                }
+                historyList.innerHTML = history.slice(0, 20).map(h => `
+                    <div class="history-item">
+                        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${h.sentence}">
+                            ${h.date} · ${h.mode} · ${h.level}
+                        </span>
+                        <span class="history-score" style="color:${h.scores.overall >= 85 ? '#16A34A' : h.scores.overall >= 65 ? '#2563EB' : h.scores.overall >= 40 ? '#D97706' : '#DC2626'}">
+                            ⭐${h.scores.overall}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            btnClearHistory.addEventListener('click', () => {
+                if (confirm('确定要清空所有练习记录吗？此操作不可恢复。')) {
+                    localStorage.removeItem('pronunciation_history');
+                    renderHistory();
+                    showToast('✅ 记录已清空');
+                }
+            });
+
+            // ==================== Toast ====================
+            let toastTimeout;
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2500);
+            }
+
+            // ==================== Keyboard Shortcuts ====================
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.code === 'Space' && !e.repeat) {
+                    e.preventDefault();
+                    if (isRecording) {
+                        stopRecording();
+                    } else {
+                        startRecording();
+                    }
+                }
+                if (e.code === 'KeyN' && e.ctrlKey) {
+                    e.preventDefault();
+                    if (currentMode === 'shadow') refreshSentence();
+                }
+            });
+
+            // ==================== Init ====================
+            function init() {
+                if (!recognitionSupported) {
+                    showToast('⚠️ 请使用 Chrome 或 Edge 浏览器以获得完整语音识别支持');
+                    btnRecord.disabled = true;
+                    btnRecord.style.opacity = '0.5';
+                }
+                renderHistory();
+            }
+
+            init();
+
+            console.log('✅ English Pronunciation Trainer 已就绪');
+            console.log('💡 提示：按空格键开始/停止录音，Ctrl+N 换新句子');
+            console.log('📱 支持手机和电脑，推荐使用 Chrome 浏览器');
+            console.log('🔗 部署到 GitHub Pages 即可获得在线链接');
+        })();
+    </script>
+
+</body>
+</html>
